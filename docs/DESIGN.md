@@ -169,6 +169,159 @@ Using `r.field` as shorthand (where `r` = feature properties):
 ### Virtual Scrolling for Attribute Table
 Large datasets (10k+ features) would freeze the browser if all rows were rendered. Virtual scrolling renders only visible rows plus a small buffer, enabling smooth performance with any dataset size.
 
+## Architecture Patterns
+
+### Layer Hierarchy
+All layers extend a common base class that provides shared functionality:
+
+```
+BaseLayer (abstract)
+├── VectorLayer    - GeoJSON features with Turf.js operations
+├── RasterLayer    - GeoTIFF/WebGL rendering with band math
+├── TileLayer      - XYZ/WMS tile sources
+├── BasemapLayer   - Named basemap presets
+└── GroupLayer     - Layer container for organization
+```
+
+BaseLayer provides:
+- Visibility, opacity, blend mode controls
+- z-index ordering
+- Serialization base implementation
+- Event emission
+- Name/ID management
+
+### Serialization Pattern
+Layers implement a three-part serialization pattern for project persistence:
+
+**`serialize(options)`** — Convert layer state to a plain object:
+```javascript
+// BaseLayer provides common fields
+serialize() {
+  return {
+    type: this.type,
+    name: this._name,
+    visible: this._visible,
+    zIndex: this._zIndex,
+    opacity: this._olLayer.getOpacity(),
+    blendMode: this._blendMode !== 'source-over' ? this._blendMode : undefined,
+    source: this._sourcePath,
+    format: this._sourceFormat
+  };
+}
+
+// VectorLayer extends with style/label data
+serialize(options = {}) {
+  const base = super.serialize();
+  return {
+    ...base,
+    style: this._styleOpts,
+    labels: this._labelStyle,
+    geojson: options.includeData || !this._sourcePath ? this._geojson : undefined
+  };
+}
+```
+
+**`applySerializedState(state)`** — Restore settings to an existing layer:
+```javascript
+layer.applySerializedState({
+  visible: false,
+  opacity: 0.5,
+  blendMode: 'multiply',
+  style: { fill: '#ff0000' }
+});
+```
+
+**`deserialize(data)` (static)** — Create a new layer from serialized data:
+```javascript
+const layer = await VectorLayer.deserialize(serializedData);
+```
+
+Design principles:
+- Omit default values from serialized output
+- Store source path separately from data to avoid duplication
+- Support both light snapshots (config only) and full snapshots (config + data)
+
+### Raster API Namespace
+Raster-specific methods are accessed via the `.r` namespace to avoid polluting the base layer interface:
+
+```javascript
+const raster = sampleRaster();
+
+// Raster-specific operations via .r
+raster.r.bands(3, 2, 1);        // Set RGB band mapping
+raster.r.colorRamp('viridis');  // Set single-band color ramp
+raster.r.stretch(0, 1000);      // Set min/max for display
+raster.r.expression('b4-b3/b4+b3');  // Custom band math
+
+// Standard layer methods still work directly
+raster.show().zoom().opacity(0.8);
+```
+
+This pattern:
+- Keeps base layer interface clean
+- Groups related functionality
+- Makes it clear when you're doing raster-specific operations
+
+### Event Bus
+The event bus (`events` in state.js) enables loose coupling between components:
+
+```javascript
+import { events } from './state.js';
+
+// Subscribe to events
+events.on('layer:added', (layer) => {
+  console.log('New layer:', layer.name);
+});
+
+events.on('layer:removed', (layerId) => {
+  // Clean up UI references
+});
+
+// Emit events
+events.emit('layer:added', newLayer);
+events.emit('layer:style-changed', { layer, style });
+```
+
+Standard events:
+- `layer:added` / `layer:removed` — Layer lifecycle
+- `layer:visibility-changed` — Show/hide
+- `layer:style-changed` — Style updates
+- `layer:renamed` — Name changes
+- `map:view-changed` — Pan/zoom
+- `workspace:saved` / `workspace:loaded` — Project persistence
+
+### Toolbox Registration
+Tools register themselves for GUI integration via the toolbox:
+
+```javascript
+import { toolbox } from './toolbox.js';
+
+toolbox.register({
+  id: 'buffer',
+  name: 'Buffer',
+  category: 'Vector',
+  description: 'Create buffer zones around features',
+  params: [
+    { name: 'layer', type: 'layer', required: true, label: 'Input Layer' },
+    { name: 'distance', type: 'number', required: true, default: 100, label: 'Distance' },
+    { name: 'units', type: 'select', options: ['meters', 'kilometers'], default: 'meters' }
+  ],
+  execute: async (params) => {
+    return buffer(params.layer, params.distance, { units: params.units });
+  }
+});
+```
+
+Parameter types:
+- `layer` — Layer picker dropdown
+- `number` — Numeric input
+- `select` — Dropdown with options
+- `checkbox` — Boolean toggle
+- `color` — Color picker
+- `field` — Field name from selected layer
+
+The tool panel auto-generates UI from the parameter schema.
+
 ## The Igneous Suite
 
 Spinifex is part of a broader ecosystem:
