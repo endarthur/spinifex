@@ -143,10 +143,12 @@
 - [ ] On-the-fly reprojection UI
 
 #### Export
-- [ ] Screenshot to PNG
+- [x] Screenshot to PNG with world file (`screenshot()`, `screenshotToClipboard()`)
 - [ ] SVG export (map + scalebar + legend)
 - [ ] Print layout (basic)
-- [ ] Vector export formats (Shapefile, KML, GeoPackage via GDAL)
+- [x] Vector export formats (Shapefile, KML, GeoPackage via GDAL)
+- [x] GeoJSON export (`download()`)
+- [x] Raster export (GeoTIFF, COG via GDAL)
 
 ### Long Term
 

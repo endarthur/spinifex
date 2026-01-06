@@ -818,6 +818,35 @@ const docs = {
   Supports: Point, LineString, Polygon, Multi* geometries
   Preserves properties as KML ExtendedData`,
 
+  screenshot: `screenshot(filename?)
+  Download map view as PNG with world file (.pgw) for georeferencing.
+
+  Examples:
+    screenshot()              // Downloads map.png + map.pgw
+    screenshot("mymap")       // Downloads mymap.png + mymap.pgw
+
+  The world file contains georeference info (extent, pixel size)
+  in Web Mercator (EPSG:3857) projection.`,
+
+  screenshotToFile: `screenshotToFile(filename?, options?)
+  Download map view as PNG with optional world file.
+
+  Options:
+    worldFile: true    Include .pgw world file (default: true)
+
+  Examples:
+    screenshotToFile("map")
+    screenshotToFile("map", { worldFile: false })  // PNG only`,
+
+  screenshotToClipboard: `screenshotToClipboard()
+  Copy map view as PNG image to clipboard.
+
+  Example:
+    screenshotToClipboard()
+
+  Note: Requires browser clipboard API support.
+  Falls back with helpful message if not available.`,
+
   shortcuts: `Keyboard Shortcuts
 
   Terminal:
@@ -1061,6 +1090,8 @@ export function help(fn) {
     termPrint('');
     termPrint('Export & Inspect', 'yellow');
     termPrint('  download(layer, "file")   Download GeoJSON');
+    termPrint('  screenshot("file")        Download PNG + world file');
+    termPrint('  screenshotToClipboard()   Copy map to clipboard');
     termPrint('  json(object)              Print full JSON (no truncation)');
     termPrint('');
     termPrint('File Formats (drag & drop)', 'yellow');

@@ -50,6 +50,7 @@ import {
 } from './color-ramps.js';
 import { crs, epsg } from './crs.js';
 import { VERSION, BUILD_DATE, getVersionInfo } from './version.js';
+import { screenshot, screenshotToFile, screenshotToClipboard, getScreenshotInfo } from './screenshot.js';
 
 // === Layer namespace ===
 // All layers are accessible via ly["name"] or ly.name (if valid identifier)
@@ -395,6 +396,12 @@ export const sp = {
   downloadKml,
   exportKml,
   geojsonToKml,
+
+  // Screenshot / Map export
+  screenshot,           // Download PNG + world file
+  screenshotToFile,     // Same as screenshot (alias)
+  screenshotToClipboard, // Copy PNG to clipboard
+  getScreenshotInfo,    // Get current view info
 
   // Color ramps
   ramps: {
@@ -852,6 +859,9 @@ window.exportShapefile = exportShapefile;  // Export GeoJSON to Shapefile blob
 window.downloadKml = downloadKml;  // Export layer to KML
 window.exportKml = exportKml;  // Export GeoJSON to KML blob
 window.geojsonToKml = geojsonToKml;  // Convert GeoJSON to KML string
+window.screenshot = screenshot;  // Download map as PNG + world file
+window.screenshotToFile = screenshotToFile;  // Same as screenshot
+window.screenshotToClipboard = screenshotToClipboard;  // Copy screenshot to clipboard
 window.addColorRamp = addColorRamp;  // Add custom color ramp
 window.createRamp = createRamp;  // Create ramp from colors
 window.listColorRamps = listColorRamps;  // List available color ramps
@@ -1725,6 +1735,33 @@ toolbox.register({
   ],
   execute: async (params, context) => {
     return downloadKml(params.layer, params.filename || undefined);
+  },
+});
+
+toolbox.register({
+  id: 'export.screenshot',
+  name: 'Screenshot to PNG',
+  description: 'Download map view as PNG image with world file for georeferencing',
+  category: 'Export',
+  tags: ['download', 'save', 'image', 'png', 'screenshot', 'map', 'worldfile', 'pgw'],
+  parameters: [
+    { name: 'filename', type: 'string', default: 'map', description: 'Output filename (without extension)' },
+    { name: 'worldFile', type: 'checkbox', default: true, description: 'Include world file (.pgw) for georeferencing' },
+  ],
+  execute: async (params, context) => {
+    return screenshotToFile(params.filename || 'map', { worldFile: params.worldFile });
+  },
+});
+
+toolbox.register({
+  id: 'export.clipboard',
+  name: 'Screenshot to Clipboard',
+  description: 'Copy map view as PNG image to clipboard',
+  category: 'Export',
+  tags: ['copy', 'clipboard', 'image', 'png', 'screenshot', 'map'],
+  parameters: [],
+  execute: async (params, context) => {
+    return screenshotToClipboard();
   },
 });
 
