@@ -54,13 +54,14 @@ const docs = {
     buffer(ly.geology, "500m")
     buffer(ly.drillholes, 2)  // 2 km`,
 
-  where: `layer.where(predicate)
-  Filter features using a function.
+  where: `layer.v.where(predicate)
+  Filter a vector layer's features with a function.
+  The predicate receives each GeoJSON feature.
   Returns { count, features, save(name) }
 
   Examples:
-    ly.geology.where(f => f.properties.age_ma > 2700)
-    ly.drillholes.where(f => f.properties.fe_pct > 60).save("high_grade")`,
+    ly.geology.v.where(f => f.properties.age_ma > 2700)
+    ly.drillholes.v.where(f => f.properties.fe_pct > 60).save("high_grade")`,
 
   style: `layer.style(options?)
   Set layer style or open style editor.
@@ -162,12 +163,12 @@ const docs = {
     })
     ly.geology.refresh()`,
 
-  stats: `layer.stats(field)
+  stats: `layer.v.stats(field)
   Get statistics for a numeric field.
   Returns: { min, max, mean, median, sum, count }
 
   Example:
-    ly.drillholes.stats("fe_pct")`,
+    ly.drillholes.v.stats("fe_pct")`,
 
   zIndex: `layer.zIndex(value?)
   Get or set layer render order. Higher = on top.
@@ -1016,8 +1017,8 @@ export function help(fn) {
     termPrint('  layer.properties()        Open properties window');
     termPrint('  layer.table()             Open attribute table');
     termPrint('  layer.refresh()           Re-apply styling');
-    termPrint('  layer.where(fn)           Filter features');
-    termPrint('  layer.stats("field")      Field statistics');
+    termPrint('  layer.v.where(fn)         Filter features');
+    termPrint('  layer.v.stats("field")    Field statistics');
     termPrint('  layer.zIndex(n)           Set render order');
     termPrint('  layer.bringToFront()      Move to top');
     termPrint('  layer.sendToBack()        Move to bottom');
