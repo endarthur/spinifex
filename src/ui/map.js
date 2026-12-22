@@ -13,31 +13,29 @@ let _map = null;
 let _basemapCounter = 0;
 
 // Available basemaps
-// Only includes services that are free with attribution (no API key required)
+// Only services that serve tiles without an API key. CartoDB and Stadia (Stamen)
+// started requiring keys, so their names are kept as aliases (RETIRED_BASEMAPS)
+// for old projects and scripts instead of being listed here.
 const BASEMAPS = {
-  // === CartoDB (Carto) - CC BY 3.0 ===
+  // === Esri Canvas (gray) - free with attribution ===
   dark: {
-    url: 'https://{a-c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-    attribution: '© CartoDB © OpenStreetMap',
-    group: 'carto',
-    label: 'Dark Matter'
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors',
+    group: 'canvas',
+    label: 'Dark Gray',
+    maxZoom: 16
   },
   light: {
-    url: 'https://{a-c}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-    attribution: '© CartoDB © OpenStreetMap',
-    group: 'carto',
-    label: 'Positron'
-  },
-  voyager: {
-    url: 'https://{a-c}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-    attribution: '© CartoDB © OpenStreetMap',
-    group: 'carto',
-    label: 'Voyager'
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors',
+    group: 'canvas',
+    label: 'Light Gray',
+    maxZoom: 16
   },
 
   // === OpenStreetMap - ODbL ===
   osm: {
-    url: 'https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '© OpenStreetMap contributors',
     group: 'osm',
     label: 'OpenStreetMap'
@@ -47,33 +45,6 @@ const BASEMAPS = {
     attribution: '© OpenTopoMap, OpenStreetMap',
     group: 'osm',
     label: 'OpenTopoMap'
-  },
-
-  // === Stamen (via Stadia) - ODbL ===
-  // Stadia hosts Stamen tiles, free tier available without key
-  'stamen-toner': {
-    url: 'https://tiles.stadiamaps.com/tiles/stamen_toner/{z}/{x}/{y}.png',
-    attribution: '© Stadia Maps © Stamen Design © OpenStreetMap',
-    group: 'stamen',
-    label: 'Toner'
-  },
-  'stamen-toner-lite': {
-    url: 'https://tiles.stadiamaps.com/tiles/stamen_toner_lite/{z}/{x}/{y}.png',
-    attribution: '© Stadia Maps © Stamen Design © OpenStreetMap',
-    group: 'stamen',
-    label: 'Toner Lite'
-  },
-  'stamen-terrain': {
-    url: 'https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}.png',
-    attribution: '© Stadia Maps © Stamen Design © OpenStreetMap',
-    group: 'stamen',
-    label: 'Terrain'
-  },
-  'stamen-watercolor': {
-    url: 'https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg',
-    attribution: '© Stadia Maps © Stamen Design © OpenStreetMap',
-    group: 'stamen',
-    label: 'Watercolor'
   },
 
   // === ESRI - Free for non-commercial ===
@@ -101,11 +72,19 @@ const BASEMAPS = {
   none: null
 };
 
+// Old names whose providers now need an API key -> the nearest keyless basemap
+const RETIRED_BASEMAPS = {
+  voyager: 'osm',
+  'stamen-toner': 'light',
+  'stamen-toner-lite': 'light',
+  'stamen-terrain': 'topo',
+  'stamen-watercolor': 'topo'
+};
+
 // Group labels for menu organization
 const BASEMAP_GROUPS = {
-  carto: 'CartoDB',
+  canvas: 'Esri Canvas',
   osm: 'OpenStreetMap',
-  stamen: 'Stamen',
   esri: 'ESRI'
 };
 
@@ -230,7 +209,12 @@ export function setBasemap(nameOrUrl, attribution) {
     // Save custom basemaps for reuse
     saveCustomBasemap(nameOrUrl, attribution);
   } else {
-    // Named basemap
+    // Named basemap (retired names map to their keyless replacement)
+    if (RETIRED_BASEMAPS[nameOrUrl]) {
+      const to = RETIRED_BASEMAPS[nameOrUrl];
+      termPrint(`Basemap "${nameOrUrl}" now needs an API key; using "${to}" instead`, 'yellow');
+      nameOrUrl = to;
+    }
     basemapConfig = BASEMAPS[nameOrUrl];
     basemapKey = nameOrUrl;
 
@@ -264,7 +248,8 @@ export function setBasemap(nameOrUrl, attribution) {
   const olLayer = new ol.layer.Tile({
     source: new ol.source.XYZ({
       url: basemapConfig.url,
-      attributions: basemapConfig.attribution
+      attributions: basemapConfig.attribution,
+      maxZoom: basemapConfig.maxZoom
     }),
     zIndex: minZ
   });

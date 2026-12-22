@@ -10,13 +10,13 @@ const docs = {
 
   Access patterns:
     ly.geology                Simple names
-    ly["stamen-terrain"]      Names with hyphens
+    ly["esri-topo"]           Names with hyphens
     ly["My Layer"]            Names with spaces
 
   Examples:
     ly.geology.zoom()
     ly["dark"].hide()
-    ly["stamen-terrain"].blendMode("multiply")
+    ly["esri-topo"].blendMode("multiply")
 
   Tab completion works: type ly. then Tab`,
 
@@ -658,12 +658,13 @@ const docs = {
   basemap: `basemap(name, attribution?)
   Add a basemap layer. Multiple basemaps can be stacked.
 
-  Built-in basemaps (free with attribution):
-    CartoDB:        "dark", "light", "voyager"
+  Built-in basemaps (free with attribution, no API key):
+    Esri Canvas:    "dark", "light"
     OpenStreetMap:  "osm", "topo"
-    Stamen/Stadia:  "stamen-toner", "stamen-toner-lite",
-                    "stamen-terrain", "stamen-watercolor"
     ESRI:           "satellite", "esri-topo", "esri-street"
+
+  CartoDB and Stamen/Stadia now need API keys. Their old names
+  ("voyager", "stamen-*") fall back to the nearest basemap above.
 
   Custom basemap (any XYZ tile URL):
     basemap("https://tiles.example.com/{z}/{x}/{y}.png", "© Attribution")
@@ -671,7 +672,7 @@ const docs = {
   Examples:
     basemap("dark")              // Add dark basemap
     basemap("satellite")         // Add satellite (under dark)
-    basemap("stamen-watercolor") // Add watercolor
+    basemap("topo")              // Add OpenTopoMap
 
   Basemap layer methods:
     dark.opacity(0.5)     Set opacity (0-1)
@@ -1000,7 +1001,7 @@ export function help(fn) {
     termPrint('');
     termPrint('Layer Access (ly namespace)', 'yellow');
     termPrint('  ly.geology                Simple names');
-    termPrint('  ly["stamen-terrain"]      Hyphenated names');
+    termPrint('  ly["esri-topo"]           Hyphenated names');
     termPrint('  ly["My Layer"]            Names with spaces');
     termPrint('  help("ly")                More info');
     termPrint('');

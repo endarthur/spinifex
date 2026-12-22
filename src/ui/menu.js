@@ -262,15 +262,12 @@ async function handleMenuAction(action) {
       window.clear?.();
       break;
 
-    // Basemaps - CartoDB
+    // Basemaps - Esri Canvas
     case 'basemap-dark':
       setBasemap('dark');
       break;
     case 'basemap-light':
       setBasemap('light');
-      break;
-    case 'basemap-voyager':
-      setBasemap('voyager');
       break;
 
     // Basemaps - OSM
@@ -279,20 +276,6 @@ async function handleMenuAction(action) {
       break;
     case 'basemap-topo':
       setBasemap('topo');
-      break;
-
-    // Basemaps - Stamen
-    case 'basemap-stamen-toner':
-      setBasemap('stamen-toner');
-      break;
-    case 'basemap-stamen-toner-lite':
-      setBasemap('stamen-toner-lite');
-      break;
-    case 'basemap-stamen-terrain':
-      setBasemap('stamen-terrain');
-      break;
-    case 'basemap-stamen-watercolor':
-      setBasemap('stamen-watercolor');
       break;
 
     // Basemaps - ESRI

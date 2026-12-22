@@ -155,15 +155,10 @@ Change the basemap layer.
 
 | Group | Name | Description |
 |-------|------|-------------|
-| CartoDB | `"dark"` | Dark Matter (default) |
-| | `"light"` | Positron |
-| | `"voyager"` | Voyager |
+| Esri Canvas | `"dark"` | Dark Gray (default) |
+| | `"light"` | Light Gray |
 | OpenStreetMap | `"osm"` | OpenStreetMap |
 | | `"topo"` | OpenTopoMap |
-| Stamen | `"stamen-toner"` | Toner |
-| | `"stamen-toner-lite"` | Toner Lite |
-| | `"stamen-terrain"` | Terrain |
-| | `"stamen-watercolor"` | Watercolor |
 | ESRI | `"satellite"` | World Imagery |
 | | `"esri-topo"` | World Topo |
 | | `"esri-street"` | World Street |
@@ -171,7 +166,7 @@ Change the basemap layer.
 
 ```javascript
 basemap("dark")
-basemap("stamen-watercolor")
+basemap("topo")
 basemap("none")
 ```
 
