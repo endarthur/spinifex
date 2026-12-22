@@ -9,7 +9,8 @@ test.describe('Selection Model', () => {
     await page.waitForFunction(() => window.sp !== undefined, { timeout: 10000 });
     // Load sample data to have vector layers to test with
     await page.evaluate(() => sp.load(sp.sample));
-    await page.waitForFunction(() => Object.keys(window.ly).length > 0, { timeout: 5000 });
+    // The basemap is in ly from startup, so wait for the sample's two vector layers
+    await page.waitForFunction(() => Object.values(window.ly).filter(l => l.type === 'vector').length >= 2, { timeout: 5000 });
   });
 
   test.describe('Basic Selection API', () => {

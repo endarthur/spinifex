@@ -341,12 +341,6 @@ async function handleMenuAction(action) {
     case 'toggle-legend':
       windows.toggleLegend();
       break;
-    case 'view-map':
-      windows.switchView('map2d');
-      break;
-    case 'view-3d':
-      windows.switchView('map3d');
-      break;
 
     // Settings
     case 'open-settings':

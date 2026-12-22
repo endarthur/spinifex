@@ -26,7 +26,7 @@ async function ensureShp() {
 
   const loadPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/shpjs@latest/dist/shp.min.js';
+    script.src = 'https://cdn.jsdelivr.net/npm/shpjs@6.2.0/dist/shp.min.js';
     script.onload = () => {
       shp = window.shp;
       termPrint('Shapefile library loaded', 'dim');

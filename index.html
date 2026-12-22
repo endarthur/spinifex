@@ -6,8 +6,8 @@
   <title>Spinifex</title>
 
   <!-- OpenLayers -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@latest/ol.css">
-  <script src="https://cdn.jsdelivr.net/npm/ol@latest/dist/ol.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.11.0/ol.css">
+  <script src="https://cdn.jsdelivr.net/npm/ol@10.11.0/dist/ol.js"></script>
 
   <!-- xterm.js -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
@@ -113,9 +113,6 @@
             <div class="menu-option" data-action="toggle-layers">Layers Panel</div>
             <div class="menu-option" data-action="toggle-terminal">Terminal</div>
             <div class="menu-option" data-action="toggle-legend">Legend</div>
-            <div class="menu-separator"></div>
-            <div class="menu-option" data-action="view-map">Map (2D)</div>
-            <div class="menu-option" data-action="view-3d">3D</div>
           </div>
         </div>
         <div class="menu-item">
@@ -139,19 +136,10 @@
     </div>
   </header>
 
-  <!-- Main view tabs -->
-  <div id="view-tabs">
-    <div class="view-tab active" data-view="map2d">Map</div>
-    <div class="view-tab" data-view="map3d">3D</div>
-  </div>
-
   <!-- View content area -->
   <main id="view-content">
     <div id="view-map2d" class="view-panel active">
       <div id="map"></div>
-    </div>
-    <div id="view-map3d" class="view-panel">
-      <div class="view-placeholder">3D view coming soon</div>
     </div>
   </main>
 
