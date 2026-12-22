@@ -865,6 +865,20 @@ main {
   padding: 16px;
 }
 
+.startup-preview {
+  max-width: 560px;
+  max-height: 280px;
+  overflow: auto;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', 'Consolas', 'Monaco', monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;

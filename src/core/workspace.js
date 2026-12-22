@@ -468,13 +468,81 @@ async function listDir(path = '') {
   return [];
 }
 
+const STARTUP_TRUST_KEY = 'spinifex-startup-trust';
+
+async function hashText(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function readStartupTrust() {
+  try {
+    return JSON.parse(localStorage.getItem(STARTUP_TRUST_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
 /**
- * Run startup.js if it exists
+ * Ask before running a folder's startup.js. Opening a folder must not run
+ * code from it unasked: the script has the whole API (and the folder's files).
+ * An approved script is remembered by folder name + content hash, so the same
+ * script doesn't ask twice, and an edited one asks again.
+ */
+async function confirmStartupScript(script) {
+  const hash = await hashText(script);
+  const trust = readStartupTrust();
+  if (trust[projectName] === hash) return true;
+
+  const { showModal } = await import('../ui/context-menu.js');
+
+  const content = document.createElement('div');
+  const intro = document.createElement('p');
+  intro.textContent = `The folder "${projectName}" has a startup.js. It runs with full access to Spinifex and to this folder's files. Only run it if you trust where the folder came from.`;
+  const pre = document.createElement('pre');
+  pre.className = 'startup-preview';
+  const lines = script.split('\n');
+  pre.textContent = lines.slice(0, 40).join('\n') +
+    (lines.length > 40 ? `\n… (${lines.length - 40} more lines)` : '');
+  content.append(intro, pre);
+
+  return new Promise(resolve => {
+    let answered = false;
+    const answer = (yes) => {
+      if (answered) return;
+      answered = true;
+      observer.disconnect();
+      if (yes) {
+        const next = readStartupTrust();
+        next[projectName] = hash;
+        localStorage.setItem(STARTUP_TRUST_KEY, JSON.stringify(next));
+      }
+      resolve(yes);
+    };
+    showModal('Run startup.js?', content, [
+      { label: "Don't run", action: () => answer(false) },
+      { label: 'Run', primary: true, action: () => answer(true) },
+    ]);
+    // Closing the dialog any other way (×, Escape, backdrop) means no.
+    const observer = new MutationObserver(() => {
+      if (!content.isConnected) answer(false);
+    });
+    observer.observe(document.body, { childList: true });
+  });
+}
+
+/**
+ * Run startup.js if it exists (after asking)
  */
 async function runStartupScript() {
   try {
     if (await exists('startup.js')) {
       const script = await readFile('startup.js');
+      if (!(await confirmStartupScript(script))) {
+        termPrint('startup.js not run', 'dim');
+        return;
+      }
       termPrint('Running startup.js...', 'dim');
 
       // Execute the script in the API context
