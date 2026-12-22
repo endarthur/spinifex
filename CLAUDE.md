@@ -29,7 +29,9 @@ spinifex/
 │   ├── main.js             # App initialization
 │   ├── core/
 │   │   ├── api.js          # Main API namespace (sp.*), command executor
-│   │   ├── layer.js        # Layer class with chainable methods
+│   │   ├── base-layer.js   # Layer base class, chainable methods
+│   │   ├── vector-layer.js # Vector layers + the .v namespace
+│   │   ├── raster-layer.js # Raster layers + the .r namespace
 │   │   ├── state.js        # Global state management
 │   │   ├── commands.js     # Spatial operations (buffer, union, etc.)
 │   │   ├── styling.js      # Layer styling & color scales
@@ -68,17 +70,28 @@ spinifex/
 └── test_data/              # Sample geospatial files for testing
 ```
 
-## Key Technologies (all via CDN)
+## Key Technologies (all via jsDelivr CDN)
 
-| Library | Purpose |
-|---------|---------|
-| OpenLayers 7 | Web mapping, vector/raster display |
-| xterm.js 5.3 | Terminal emulator for REPL |
-| Turf.js 7 | Spatial analysis operations |
-| proj4.js 2.9 | Coordinate projections |
-| chroma.js 2.4 | Color scales for styling |
-| WinBox 0.2.82 | Floating window manager |
-| GeoTIFF.js | Raster file parsing |
+Every CDN URL pins an exact version — never `@latest` (an unpinned `ol@latest`
+once changed the app with no commit here). Bump a version deliberately and run
+the test suite.
+
+| Library | Version | Purpose | Loaded from |
+|---------|---------|---------|-------------|
+| OpenLayers | 10.11.0 | Web mapping, vector/raster display | `index.html` |
+| xterm.js (+ fit addon) | 5.3.0 (0.8.0) | Terminal emulator for REPL | `index.html` |
+| Turf.js | 7 | Spatial analysis operations | `index.html` |
+| proj4.js | 2.9.0 | Coordinate projections | `index.html` |
+| chroma.js | 2.4.2 | Color scales for styling | `index.html` |
+| WinBox | 0.2.82 | Floating window manager | `index.html` |
+| GeoTIFF.js | 2.1.0 | Raster file parsing | on demand, `src/formats/geotiff.js` |
+| shpjs | 6.2.0 | Shapefile reading | on demand, `src/formats/shapefile.js` |
+| shp-write | 0.4.3 | Shapefile writing | on demand, `src/formats/shapefile.js` |
+| SheetJS (xlsx) | 0.18.5 | Excel reading | on demand, `src/formats/xlsx.js` |
+| gdal3.js | 2.8.1 | GDAL WebAssembly (COG, reproject) | on demand, `src/raster/gdal.js` |
+
+Basemaps must be keyless (CartoDB and Stadia/Stamen started requiring API keys;
+their old names and saved URLs fall back to replacements in `src/ui/map.js`).
 
 ## Coding Conventions
 
@@ -90,6 +103,7 @@ spinifex/
 
 ### Patterns
 - **Layer class is chainable** — Methods return `this` for chaining: `layer.show().zoom().style({...})`
+- **Type-specific methods are namespaced** — vector-only methods live on `layer.v` (`ly.geology.v.where(f => …)`, `.v.stats()`), raster-only on `layer.r` (`raster.r.bands(4, 3, 2)`), keeping the base layer interface small (see `docs/DESIGN.md`)
 - **Layers auto-register to API** — When created, layers become `sp.layerName` and global `layerName`
 - **State-driven UI** — Terminal commands update state, UI reacts
 - **Dynamic imports** — Use `import()` for lazy loading between modules to avoid circular deps
@@ -105,12 +119,12 @@ spinifex/
 2. Export from commands.js
 3. Add to `sp` namespace in `src/core/api.js`
 4. Add documentation in `src/core/help.js`
-5. Update `docs/API.md` to match
+5. Run `npm run docs` to regenerate the command reference in `docs/API.md`
 
 ### Adding a new Layer method
-1. Add method to Layer class in `src/core/layer.js`
+1. Add the method to `src/core/base-layer.js` (all layers), or to the `.v` / `.r` namespace classes in `src/core/vector-layer.js` / `src/core/raster-layer.js` when it only makes sense for one type
 2. Add documentation in `src/core/help.js`
-3. Update `docs/API.md` to match
+3. Run `npm run docs`
 
 ### Adding a new file format
 1. Create loader in `src/formats/newformat.js`
@@ -136,8 +150,8 @@ Small, frequent commits are better than one massive commit with 44k+ lines.
 
 **help.js is the source of truth** for API documentation. When updating:
 1. Update `src/core/help.js` first
-2. Mirror changes to `docs/API.md`
-3. Keep both in sync
+2. Run `npm run docs` — `scripts/sync-api-docs.mjs` rewrites the generated *Command reference* section at the end of `docs/API.md` from help.js (`npm run docs:check` fails when they disagree)
+3. The tables and guides above that section are hand-written: update them too when a command changes shape
 
 ## Testing
 
@@ -150,10 +164,16 @@ npm run test:headed      # Run with visible browser
 npm run test:ui          # Interactive UI mode
 ```
 
-**Test coverage (33 tests):**
+**Test coverage (~650 tests):**
 - `app.test.js` — App loading, sp namespace, help system, basemaps
 - `vectors.test.js` — Sample data, where/save, spatial ops (buffer, centroid, dissolve), layer management
 - `rasters.test.js` — sampleRaster generation, band compositing, color ramps, WebGL expressions, calc(), algebra shortcuts (ndvi, threshold, ratio), getValue
+- `gdal.test.js` — GDAL WebAssembly operations
+- `tests/core/` — selection, editing, versioning, widgets, toolbox, interpolation, raster data/tools, serialization, settings, events, …
+- `tests/ui/` — menus, style panels, tool panel, layer reordering, versioning window
+- `tests/formats/` — exports
+
+After `load(sample)`, wait for the vector layers, not for "any layer": the basemap is in `ly` from startup.
 
 **Sample data for tests:**
 - `load(sample)` — Built-in vector data (geology polygons, drillhole points)
