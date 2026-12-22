@@ -81,6 +81,22 @@ const RETIRED_BASEMAPS = {
   'stamen-watercolor': 'topo'
 };
 
+// Projects saved before basemapKey existed stored only the tile URL, so a
+// keyless request to one of those providers would come back as a watermark
+// tile. Map such a URL to the basemap name it came from. A URL that carries
+// its own key (api_key=...) is the user's and is left alone.
+function retiredBasemapForUrl(url) {
+  if (/[?&]api_key=/i.test(url)) return null;
+  if (/basemaps\.cartocdn\.com/i.test(url)) {
+    if (/dark/i.test(url)) return 'dark';
+    if (/light/i.test(url)) return 'light';
+    return 'voyager';
+  }
+  const stamen = url.match(/tiles\.stadiamaps\.com\/tiles\/stamen_(toner_lite|toner|terrain|watercolor)/i);
+  if (stamen) return 'stamen-' + stamen[1].toLowerCase().replace('_', '-');
+  return null;
+}
+
 // Group labels for menu organization
 const BASEMAP_GROUPS = {
   canvas: 'Esri Canvas',
@@ -192,7 +208,19 @@ export function setBasemap(nameOrUrl, attribution) {
   }
 
   // Check if it's a URL (custom basemap)
-  const isUrl = nameOrUrl.includes('://') || nameOrUrl.includes('{z}');
+  let isUrl = nameOrUrl.includes('://') || nameOrUrl.includes('{z}');
+
+  // A URL from a provider that now needs a key -> its named replacement
+  if (isUrl) {
+    const retired = retiredBasemapForUrl(nameOrUrl);
+    if (retired) {
+      if (!RETIRED_BASEMAPS[retired]) {
+        termPrint(`That basemap's provider now needs an API key; using "${retired}" instead`, 'yellow');
+      }
+      nameOrUrl = retired;
+      isUrl = false;
+    }
+  }
 
   let basemapConfig;
   let basemapKey;
